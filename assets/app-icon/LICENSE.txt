@@ -1,0 +1,10 @@
+Photolight app icon (photolight.svg, photolight-1024.png, photolight.ico and every file derived
+from them in this directory: hicolor/).
+
+Original artwork made for Photolight. It is not derived from the PhotoCraft icon or any ArtCraft
+mark. Licensed under either of
+
+  * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  * MIT license (https://opensource.org/licenses/MIT)
+
+at your option.

@@ -1,0 +1,17 @@
+*~
+plan/
+/target
+target/
+/dist
+/dist-*
+/PhotolightData
+/PhotoCraftData
+/.toolchain
+/corpus
+/log
+/secrets
+/temp
+/craft-fonts
+*.log
+*.pdb
+__pycache__/
