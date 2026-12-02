@@ -23,6 +23,7 @@ pub const TOP_MENUS: [&str; 2] = ["Image", "Filter"];
 
 /// UI-level commands (handled by the shell rather than the engine): id, label, menu, shortcut.
 pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+    ("filter.aiRemove", "AI Remove...", &["Filter"], None),
     ("ui.symmetryTransform", "Transform Symmetry", &[], None),
     // Right-click the options bar's tool icon (#2825); `tool.resetAll` asks first.
     ("tool.reset", "Reset Tool", &[], None),
@@ -163,6 +164,9 @@ pub fn invoke(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: Va
 
 /// [`invoke`] without the unsaved-changes prompt, for once the user has already answered it.
 pub(crate) fn invoke_unguarded(app: &mut PhotocraftApp, ctx: &egui::Context, id: &str, params: Value) -> Result<Value, String> {
+    if id == "filter.aiRemove" {
+        return crate::ai_ui::remove(app);
+    }
     if id == "ui.symmetryTransform" {
         return crate::symmetry_ui::begin(app).map(|_| Value::Null);
     }
@@ -702,6 +706,7 @@ pub fn is_enabled(app: &PhotocraftApp, id: &str) -> bool {
         // Clipboard need no document (with none open, Paste makes one); Paste in Place does.
         "edit.paste" | "file.newFromClipboard" => app.session.is_enabled(id) || app.services.clipboard_get_image.is_some(),
         "edit.pasteSpecial.pasteInPlace" => app.session.is_enabled(id) || (app.services.clipboard_get_image.is_some() && app.session.active().is_some()),
+        "filter.aiRemove" => app.services.ai_remove.is_some() && app.session.active().is_some_and(|s| s.doc.selection.is_some()),
         "select.selectAndMask" => app.session.is_enabled("select.refineEdge"),
         "type.editText" => app
             .session

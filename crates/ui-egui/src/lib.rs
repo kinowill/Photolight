@@ -16,6 +16,7 @@ macro_rules! tl {
 
 pub mod actions;
 pub mod adjust_dialog;
+pub mod ai_ui;
 pub mod adjust_editors;
 pub mod adjust_preview;
 pub mod adjust_ui;
@@ -319,6 +320,18 @@ pub type PhotoshopShortcutsFn = Box<dyn FnMut() -> Option<(String, String)>>;
 /// its autosaves replace the entry, and saving or closing it drops the entry.
 pub type AdoptAutosaveFn = Box<dyn FnMut(u64, &str)>;
 
+/// A crop sent to the local inpainting sidecar: RGBA8 pixels and one 8-bit mask byte per pixel
+/// (`255` = erase). No file is involved; the sidecar reads it from stdin and writes the RGBA crop
+/// back on stdout.
+pub struct AiRemoveRequest {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+    pub mask: Vec<u8>,
+}
+/// Run the local LaMa model on one crop and return RGBA8 at the same size.
+pub type AiRemoveFn = Box<dyn FnMut(AiRemoveRequest) -> Result<Vec<u8>, String>>;
+
 /// A recovery entry [`RecoverFn`] found; its loader owns only the data it needs to read.
 pub struct Recoverable {
     /// The recovery entry to adopt once loading succeeds (see [`AdoptAutosaveFn`]).
@@ -398,6 +411,9 @@ pub struct Services {
     /// drops work (#386); `None` when there is no X server to run it on.
     pub xwayland_command: Option<String>,
     /// Crash-recovery autosave (Preferences › File Handling) and recovery at launch.
+    /// Local AI inpainting (LaMa) used by Filter > AI Remove. `None` in the web build and when
+    /// the sidecar or model is absent.
+    pub ai_remove: Option<AiRemoveFn>,
     pub autosave: Option<AutosaveFn>,
     /// None for services that report synchronous success through `autosave`.
     pub autosave_results: Option<AutosaveResultsFn>,

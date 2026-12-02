@@ -13,6 +13,13 @@ The ArtCraft name, wordmark and logos, and the PhotoCraft app icon, are **not** 
 repository. Photolight is not affiliated with, sponsored by, or endorsed by ArtCraft. References
 to PhotoCraft and ArtCraft are nominative attribution only.
 
+Local AI release assets (not stored in Git)
+
+The AI release bundles LaMa (Apache-2.0), the ONNX inpainting model by Samsung AI Center,
+exported by Carve (https://huggingface.co/Carve/LaMa-ONNX), and Microsoft ONNX Runtime
+(MIT, https://github.com/microsoft/onnxruntime). The model file is a separate release asset,
+never a Git object.
+
 Third-party material
 
 This product bundles third-party material under its own licenses, listed in ATTRIBUTION.md.

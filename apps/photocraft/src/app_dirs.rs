@@ -1,20 +1,20 @@
-//! Where the desktop app keeps its per-user data: preferences, brush presets, crash-recovery
-//! autosaves and the GPU startup marker all live under the one directory [`config_dir`] returns.
+//! Where the desktop app keeps its state. Photolight is always portable: settings, window layout
+//! and the GPU startup marker live in `<exe dir>/PhotolightData`, never in `%APPDATA%`.
 //!
 //! In order:
 //! 1. `PHOTOCRAFT_CONFIG_DIR`, when set (tests, agents, custom setups).
-//! 2. **Portable mode** (#228): a marker file ([`PORTABLE_MARKERS`]) beside the executable puts
-//!    everything in `<exe dir>/PhotolightData`, so a portable copy on a USB stick leaves nothing in
-//!    `%APPDATA%`. The Windows portable zip ships with `portable.txt`; the MSI doesn't. If that
-//!    folder can't be written (read-only medium, Program Files), the app warns and falls back.
-//! 3. The platform convention: macOS `~/Library/Application Support/Photolight`, Windows
-//!    `%APPDATA%\Photolight`, Linux `$XDG_CONFIG_HOME/photocraft` or `~/.config/photocraft`.
+//! 2. `<exe dir>/PhotolightData` whenever that folder is writable.
+//! 3. The platform convention only when the executable's folder is read-only (Program Files, a
+//!    mounted image): macOS `~/Library/Application Support/Photolight`, Windows
+//!    `%APPDATA%\Photolight`, Linux `$XDG_CONFIG_HOME/photolight` or `~/.config/photolight`.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-/// Files beside the executable that switch on portable mode (either one; contents are ignored).
+/// Historical portable marker names, kept for the upstream tests. Photolight is portable whether
+/// or not one of these files exists.
+#[allow(dead_code)]
 pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "Photolight.portable"];
 /// The data folder created beside the executable in portable mode.
 pub const PORTABLE_DATA_DIR: &str = "PhotolightData";
@@ -66,16 +66,19 @@ pub fn resolve(env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>) -
         return DataDir { dir: Some(PathBuf::from(d)), mode: Mode::Override, warning: None };
     }
     let platform = platform_dir(&env);
-    let Some((exe_dir, marker)) = exe_dir.and_then(|d| portable_marker(d).map(|m| (d, m))) else {
+    let Some(exe_dir) = exe_dir else {
         return DataDir { dir: platform, mode: Mode::Platform, warning: None };
     };
+    // Photolight is always portable: keep every setting and recovery/log-free state beside the
+    // executable. Only a read-only folder (Program Files, a mounted image) falls back to the
+    // platform config directory.
     let data = exe_dir.join(PORTABLE_DATA_DIR);
     match ensure_writable(&data) {
         Ok(()) => DataDir { dir: Some(data), mode: Mode::Portable, warning: None },
         Err(e) => {
             let fallback = platform.as_ref().map_or_else(|| "nowhere (no user folder found)".to_string(), |p| p.display().to_string());
             let warning =
-                format!("portable mode ({} found) but {} isn't writable ({e}); settings are kept in {fallback} instead", marker.display(), data.display());
+                format!("{} isn't writable ({e}); settings are kept in {fallback} instead", data.display());
             DataDir { dir: platform, mode: Mode::Platform, warning: Some(warning) }
         }
     }
@@ -93,7 +96,8 @@ pub fn platform_dir(env: &impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> 
     env("XDG_CONFIG_HOME").filter(|x| !x.is_empty()).map(PathBuf::from).or_else(|| home.map(|h| h.join(".config"))).map(|c| c.join("photolight"))
 }
 
-/// The first portable marker file in `exe_dir`, if any.
+/// The first portable marker file in `exe_dir`, if any (kept for the upstream tests).
+#[allow(dead_code)]
 pub fn portable_marker(exe_dir: &Path) -> Option<PathBuf> {
     PORTABLE_MARKERS.iter().map(|m| exe_dir.join(m)).find(|p| p.is_file())
 }

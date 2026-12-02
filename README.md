@@ -42,6 +42,28 @@ The executable is `target/release/photolight.exe` (or `photolight` on Linux/macO
 beside the executable; otherwise they live in the platform config directory
 (`%APPDATA%\Photolight` on Windows).
 
+## Local AI (optional)
+
+The AI build adds **Filter > AI Remove**. Select an object, run it, and the result is added on a
+new layer above the current one. It uses [LaMa](https://github.com/advimman/lama) (Apache-2.0)
+through a small local sidecar and Microsoft ONNX Runtime; no pixel leaves the machine, and no
+temporary image is written to disk.
+
+The model (208 MB) and ONNX Runtime are release assets, not Git objects. Put them beside the
+executable:
+
+```
+photolight.exe
+photolight-ai.exe
+onnxruntime.dll
+onnxruntime_providers_shared.dll
+models/lama_fp32.onnx
+```
+
+Each action starts a short-lived sidecar and loads the model, so expect a few seconds before the
+result (longer on CPU). If the model is missing, the menu reports the expected path instead of
+doing anything.
+
 ## Privacy
 
 Photolight writes an image only when you explicitly **Save** or **Export** it. It keeps:

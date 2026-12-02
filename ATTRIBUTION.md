@@ -108,3 +108,10 @@ Files copied into `corpus/` by hand (tiff, exr, raw) must be MIT, BSD or CC0.
 | Path | Title | Author | Source | License |
 |---|---|---|---|---|
 | `docs/photolight.png` | Photolight UI screenshot | The Photolight contributors | Original work; the sample image is synthetic | MIT OR Apache-2.0 |
+
+## Runtime AI assets (release only, never in Git)
+
+| Path | Title | Author | Source | License |
+|---|---|---|---|---|
+| `models/lama_fp32.onnx` | LaMa large-mask inpainting (ONNX, 512×512) | Samsung AI Center; ONNX export by Carve | <https://huggingface.co/Carve/LaMa-ONNX> | Apache-2.0 |
+| `onnxruntime.dll` | Microsoft ONNX Runtime 1.28.2 (Windows x64) | Microsoft Corporation | <https://github.com/microsoft/onnxruntime> | MIT |

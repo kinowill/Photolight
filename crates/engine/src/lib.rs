@@ -575,6 +575,19 @@ impl Session {
     }
 
     /// Apply an undoable edit to the active document.
+    /// Add `surface` as a new raster layer above the active layer, as one undoable step. The
+    /// surface may be sparse (an AI patch covering only the selection); the layer keeps its
+    /// pixels and leaves everything else transparent.
+    pub fn add_raster_layer(&mut self, name: &str, surface: photocraft_raster::Surface) -> Result<LayerId> {
+        self.edit(name, |doc, active| {
+            let mut layer = photocraft_doc::Layer::raster(doc.next_layer_name(name), surface.format());
+            *crate::pixels_mut(&mut layer)? = surface;
+            let id = doc.insert_above(*active, layer);
+            *active = Some(id);
+            Ok(id)
+        })
+    }
+
     pub fn edit<R>(&mut self, label: &str, f: impl FnOnce(&mut Document, &mut Option<LayerId>) -> Result<R>) -> Result<R> {
         let restrict = self.color_restrict;
         let sampler_map = self.sampler_map.take();

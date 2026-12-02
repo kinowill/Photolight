@@ -1,0 +1,16 @@
+[package]
+name = "photolight-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local LaMa inpainting sidecar for Photolight"
+publish = false
+
+[dependencies]
+anyhow = "1"
+image = { workspace = true }
+ndarray = "0.17"
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "load-dynamic"] }
+
+[lints]
+workspace = true

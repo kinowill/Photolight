@@ -34,3 +34,8 @@ __pycache__/
 /artworks/
 /Photos/
 /photos/
+
+# Local AI assets: shipped in releases, never in Git (the model is 208 MB).
+/models/
+*.onnx
+onnxruntime*.dll
