@@ -176,6 +176,7 @@ pub fn presets_dir() -> Option<PathBuf> {
     config_dir().map(|d| d.join("Presets"))
 }
 
+#[allow(dead_code)] // Kept for the recovery unit tests; the desktop app no longer wires it.
 fn recovery_dir() -> Option<PathBuf> {
     config_dir().map(|d| d.join("Recovery"))
 }
@@ -242,6 +243,7 @@ fn with_store<R>(store: &SharedRecovery, f: impl FnOnce(&mut RecoveryStore) -> R
 /// Crash recovery: background incremental .pcraft autosaves into `dir` (`None`: no config
 /// directory, so autosaves fail and nothing is recovered). Recovered documents keep their entries
 /// until a newer autosave replaces them or they're saved or closed (see [`RecoveryStore`]).
+#[allow(dead_code)] // Kept for the recovery unit tests; never wired into a Photolight launch.
 fn recovery_services(dir: Option<PathBuf>) -> Services {
     let recover_dir = dir.clone();
     let store: SharedRecovery = Rc::new(RefCell::new(dir.map(RecoveryStore::new)));
@@ -316,6 +318,12 @@ fn shell_word(s: &str) -> String {
 }
 
 pub fn native(automation: Option<photocraft_automation::AuthorizedWorkspace>) -> Services {
+    // Photolight keeps no copy of opened documents and no trace of past launches: remove any
+    // recovery bundle or log left by an earlier run before the window opens.
+    if let Some(dir) = config_dir() {
+        let _ = std::fs::remove_dir_all(dir.join("Recovery"));
+        let _ = std::fs::remove_dir_all(dir.join("logs"));
+    }
     let clip: Rc<RefCell<Option<arboard::Clipboard>>> = Rc::default();
     let automation_read = automation.clone().map(|workspace| {
         Box::new(move |path: &str| {
@@ -414,7 +422,9 @@ pub fn native(automation: Option<photocraft_automation::AuthorizedWorkspace>) ->
         // Set by main, which starts loading the store before the window opens.
         preset_store: None,
         is_wayland: false,
-        ..recovery_services(recovery_dir())
+        // Photolight never autosaves documents or keeps crash-recovery copies: no image is
+        // written outside an explicit Save/Export, and no trace of an opened file survives.
+        ..Default::default()
     }
 }
 

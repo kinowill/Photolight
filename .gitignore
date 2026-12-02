@@ -15,3 +15,22 @@ target/
 *.log
 *.pdb
 __pycache__/
+
+# Never commit personal artwork or documents opened/saved by the editor.
+*.psd
+*.psb
+*.pcraft
+*.tif
+*.tiff
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.dng
+*.cr2
+*.nef
+*.arw
+/Artwork/
+/artworks/
+/Photos/
+/photos/

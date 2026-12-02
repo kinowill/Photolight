@@ -492,14 +492,14 @@ impl Default for FileHandling {
             image_previews: Ask::Always,
             lowercase_extension: true,
             save_in_background: true,
-            autosave: true,
+            autosave: false,
             autosave_minutes: 10,
-            recover_on_launch: true,
+            recover_on_launch: false,
             ignore_exif_profile_tag: false,
             ask_before_saving_layered_tiff: true,
             maximize_psd_compatibility: Ask::Always,
             rasterize_svg_groups_deeper_than: photocraft_doc::MAX_GROUP_DEPTH as u32,
-            recent_file_count: 20,
+            recent_file_count: 0,
             recent_files: Vec::new(),
         }
     }

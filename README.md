@@ -42,6 +42,18 @@ The executable is `target/release/photolight.exe` (or `photolight` on Linux/macO
 beside the executable; otherwise they live in the platform config directory
 (`%APPDATA%\Photolight` on Windows).
 
+## Privacy
+
+Photolight writes an image only when you explicitly **Save** or **Export** it. It keeps:
+
+- **no recent-file list**, in memory or on disk;
+- **no autosave, recovery copy or backup** of any document;
+- **no thumbnail cache** and no log file that records document names or paths.
+
+Preferences (window layout, tool settings) are stored in `PhotolightData` or the platform config
+folder. The open document and its undo history live in RAM only and disappear when the document
+or the application closes.
+
 ## Everyday shortcuts
 
 | Action | Shortcut |

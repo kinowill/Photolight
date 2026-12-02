@@ -215,6 +215,29 @@ pub fn load(app: &mut PhotocraftApp) {
     {
         app.ui.status = format!("Preferences were reset: {e}");
     }
+    // Photolight leaves no trace of opened documents. Old preferences may still carry a recent
+    // list, autosave/recovery flags or a history-log path; drop them before anything can read
+    // them, and persist the cleaned settings.
+    let trace = {
+        let p = app.session.prefs();
+        p.file_handling.autosave
+            || p.file_handling.recover_on_launch
+            || p.file_handling.recent_file_count != 0
+            || !p.file_handling.recent_files.is_empty()
+            || p.history_log.enabled
+            || !p.history_log.file_path.is_empty()
+    };
+    if trace {
+        app.session.prefs.edit(|p| {
+            p.file_handling.autosave = false;
+            p.file_handling.recover_on_launch = false;
+            p.file_handling.recent_file_count = 0;
+            p.file_handling.recent_files.clear();
+            p.history_log.enabled = false;
+            p.history_log.file_path.clear();
+        });
+    }
+    app.ui.recent_files.clear();
     crate::dock::restore(app);
     crate::brush_picker::restore(app);
     sync_rulers(app);

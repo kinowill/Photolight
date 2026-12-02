@@ -11,9 +11,10 @@
 //! `warn,photocraft_gpu=trace`, `wgpu_core=info`. A directive ending in `*` matches every target
 //! that starts with it (`photocraft*=debug`).
 //!
-//! Records logged before the settings directory is known are kept (up to [`MAX_PENDING`]) and
-//! written once the file is attached. Writing never panics: a file that can't be created or
-//! written leaves standard error as the only sink.
+//! Photolight itself never attaches a file: diagnostics stay on standard error so no log can
+//! record a document name or path. The file sink is kept for the upstream tests.
+
+#![allow(dead_code)]
 
 use std::fs::File;
 use std::io::Write;
